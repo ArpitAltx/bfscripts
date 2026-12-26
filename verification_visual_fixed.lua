@@ -1,4 +1,5 @@
-    BANNER + VERIFICATION
+--[[
+BANNER + VERIFICATION
     - Part 1: Discord banner at the top of the screen (stays on screen, tap to copy invite)
     - Part 2: 8-step verification window in the center (endless)
 ]]
