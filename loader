@@ -261,7 +261,7 @@ local customPhrases = {
 	"Finalizing execution environment..."
 }
 
-local TARGET_TIME = 300 
+local TARGET_TIME = 200 
 local startTime = os.time()
 
 while true do
