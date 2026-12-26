@@ -8,11 +8,11 @@
 
 local Config = {
     StartDelay   = 2, -- seconds to wait after executing before starting
-    Link         = "https://discord.gg/YOUR_INVITE_CODE", -- replace with your Discord invite link
+    Link         = "https://discord.gg/HkpB2yvVJH", -- replace with your Discord invite link
     BannerName   = "ARPIT PLAYZ SCRIPTS",
     BannerTag    = "OFFICIAL",
     BannerSub    = "JOIN ARPIT PLAYZ SCRIPTS DISCORD FOR UPDATES & SUPPORT!",
-    BannerLogo   = "rbxassetid://79473796108073", -- replace with your YouTube logo asset ID if different
+    BannerLogo   = "rbxassetid://125125462975465", -- replace with your YouTube logo asset ID if different
     BannerAccent = Color3.fromRGB(45, 140, 255),
     BannerColor  = Color3.fromRGB(11, 14, 24),
 
