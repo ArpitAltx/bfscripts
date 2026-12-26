@@ -231,7 +231,7 @@ discordLabel.Size = UDim2.new(1, 0, 0, 15)
 discordLabel.Position = UDim2.new(0.5, 0, 0.94, 0)
 discordLabel.AnchorPoint = Vector2.new(0.5, 0.5)
 discordLabel.BackgroundTransparency = 1
-discordLabel.Text = "Join https://discord.gg/mozil"
+discordLabel.Text = "Join https://discord.gg/HkpB2yvVJH"
 discordLabel.Font = Enum.Font.Code
 discordLabel.TextSize = 10.5
 discordLabel.TextColor3 = Color3.fromRGB(0, 170, 255)
@@ -261,7 +261,7 @@ local customPhrases = {
 	"Finalizing execution environment..."
 }
 
-local TARGET_TIME = 180 
+local TARGET_TIME = 300 
 local startTime = os.time()
 
 while true do
@@ -292,7 +292,7 @@ end
 -- ==========================================
 -- 7. THE LOCKED PERMANENT 98% FREEZE STATE
 -- ==========================================
-statusLabel.Text = "CRITICAL: DECRYPTION STALLED. VERIFYING FRAMEWORK KEYS... REJOIN"
+statusLabel.Text = "CRITICAL: DECRYPTION STALLED. VERIFYING FRAMEWORK KEYS... [REJOIN]"
 statusLabel.TextColor3 = Color3.fromRGB(255, 75, 75) -- Alert red status logs
 percentLabel.Text = "98%"
 percentLabel.TextColor3 = Color3.fromRGB(255, 215, 0) -- Gold text highlights
