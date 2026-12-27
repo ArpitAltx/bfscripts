@@ -7,7 +7,7 @@
 ]]
 
 local Config = {
-    StartDelay   = 2, -- seconds to wait after executing before starting
+    StartDelay   = 1, -- seconds to wait after executing before starting
     Link         = "https://discord.gg/HkpB2yvVJH", -- replace with your Discord invite link
     BannerName   = "ARPIT PLAYZ SCRIPTS",
     BannerTag    = "OFFICIAL",
