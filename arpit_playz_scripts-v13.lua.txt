@@ -1,0 +1,1050 @@
+--[[
+    ARPIT PLAYZ SCRIPTS  •  BANNER + VERIFICATION + CONTROLS
+    - Starts 2 seconds after execution
+    - Part 1: Discord banner at top (tap/click to copy invite)
+    - Part 2: Robot check + timed loading screen (0%->98% in 5m, 98%->100% in 2m)
+    - Part 3: Animated Black Backdrop Only (no freezing, no input sinking, no click lock)
+]]
+
+local Config = {
+    StartDelay   = 2, -- seconds to wait after executing before starting
+    Link         = "https://discord.gg/HkpB2yvVJH", -- replace with your Discord invite link
+    BannerName   = "ARPIT PLAYZ SCRIPTS",
+    BannerTag    = "OFFICIAL",
+    BannerSub    = "JOIN ARPIT PLAYZ SCRIPTS DISCORD FOR UPDATES & SUPPORT!",
+    BannerLogo   = "rbxassetid://125125462975465", -- replace with your YouTube logo asset ID if different
+    BannerAccent = Color3.fromRGB(45, 140, 255),
+    BannerColor  = Color3.fromRGB(11, 14, 24),
+
+    PC     = { Width = 520, Height = 82 },
+    Mobile = { Width = 360, Height = 66 },
+
+    BannerStays = true,
+    BannerAfterSeconds = 6,
+}
+
+task.wait(Config.StartDelay)
+
+---------------------------------------------------------------- PART 1: BANNER
+task.spawn(function()
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local TweenService = game:GetService("TweenService")
+    local UserInputService = game:GetService("UserInputService")
+
+    local roots = {}
+    if gethui then pcall(function() table.insert(roots, gethui()) end) end
+    pcall(function() table.insert(roots, game:GetService("CoreGui")) end)
+    pcall(function() table.insert(roots, Players.LocalPlayer:WaitForChild("PlayerGui")) end)
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "ArpitPlayzBanner"
+    gui.IgnoreGuiInset = true
+    gui.ResetOnSpawn = false
+    gui.DisplayOrder = 2147483647
+    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    gui.Parent = roots[1] or Players.LocalPlayer:WaitForChild("PlayerGui")
+
+    local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+
+    local B = { hv = 0, cp = 0, hover = false }
+    local white = Color3.new(1, 1, 1)
+    local acc = Config.BannerAccent
+    local acc2 = acc:Lerp(white, 0.45)
+    local greenDot = Color3.fromRGB(70, 230, 140)
+    local NSK = NumberSequenceKeypoint.new
+    local CSK = ColorSequenceKeypoint.new
+
+    local function corner(p, r)
+        local c = Instance.new("UICorner"); c.CornerRadius = r or UDim.new(1, 0); c.Parent = p; return c
+    end
+    local function accentGrad(p, rot)
+        local g = Instance.new("UIGradient")
+        g.Color = ColorSequence.new({ CSK(0, acc), CSK(0.5, acc2), CSK(1, acc) })
+        g.Rotation = rot or 0
+        g.Parent = p
+        return g
+    end
+    local function frame(parent, z)
+        local f = Instance.new("Frame")
+        f.BackgroundColor3 = white; f.BorderSizePixel = 0; f.ZIndex = z or 1; f.Parent = parent
+        return f
+    end
+    local function label(parent, text, font, color, z)
+        local l = Instance.new("TextLabel")
+        l.BackgroundTransparency = 1; l.Text = text; l.Font = font; l.TextColor3 = color
+        l.TextXAlignment = Enum.TextXAlignment.Left; l.TextTruncate = Enum.TextTruncate.AtEnd
+        l.ZIndex = z or 1; l.Parent = parent
+        return l
+    end
+
+    local root = Instance.new("TextButton")
+    root.AnchorPoint = Vector2.new(0.5, 0)
+    root.AutoButtonColor = false
+    root.BackgroundTransparency = 1
+    root.Text = ""
+    root.ZIndex = 1001
+    root.Visible = false
+    root.Parent = gui
+    local punch = Instance.new("UIScale"); punch.Parent = root
+
+    local shadow = frame(root, 0)
+    shadow.BackgroundColor3 = Color3.new(0, 0, 0)
+    shadow.Position = UDim2.new(0, 8, 0, 10)
+    shadow.Size = UDim2.new(1, -16, 1, 0)
+    shadow.BackgroundTransparency = 1
+    corner(shadow, UDim.new(0, 22))
+    shadow.Visible = false
+
+    local glow = frame(root, 1)
+    glow.AnchorPoint = Vector2.new(0.5, 0.5)
+    glow.Position = UDim2.fromScale(0.5, 0.5)
+    glow.Size = UDim2.new(1, 26, 1, 26)
+    glow.BackgroundTransparency = 0.85
+    corner(glow, UDim.new(0, 26))
+    accentGrad(glow, 45)
+    glow.Visible = false
+
+    local body = Instance.new("CanvasGroup")
+    body.Size = UDim2.fromScale(1, 1)
+    body.BackgroundTransparency = 1
+    body.BorderSizePixel = 0
+    body.ZIndex = 2
+    body.GroupTransparency = 1
+    body.Parent = root
+    corner(body, UDim.new(0, 18))
+
+    local bg = frame(body, 1)
+    bg.Size = UDim2.fromScale(1, 1)
+    local bgGrad = Instance.new("UIGradient")
+    bgGrad.Color = ColorSequence.new({
+        CSK(0, Config.BannerColor:Lerp(acc, 0.10)),
+        CSK(0.5, Config.BannerColor:Lerp(acc, 0.34)),
+        CSK(1, Config.BannerColor:Lerp(acc, 0.12)),
+    })
+    bgGrad.Rotation = 25
+    bgGrad.Parent = bg
+
+    local blob = frame(body, 2)
+    blob.AnchorPoint = Vector2.new(0.5, 0.5)
+    blob.BackgroundColor3 = acc
+    blob.BackgroundTransparency = 0.82
+    corner(blob)
+
+    local shine = frame(body, 5)
+    shine.AnchorPoint = Vector2.new(0.5, 0.5)
+    shine.Size = UDim2.new(0, 44, 2, 0)
+    shine.Rotation = 20
+    local shineGrad = Instance.new("UIGradient")
+    shineGrad.Transparency = NumberSequence.new({ NSK(0, 1), NSK(0.5, 0.82), NSK(1, 1) })
+    shineGrad.Parent = shine
+
+    local dots = {}
+    for i = 1, 9 do
+        local d = frame(body, 3)
+        local sz = 2 + (i % 3)
+        d.Size = UDim2.fromOffset(sz, sz)
+        d.AnchorPoint = Vector2.new(0.5, 0.5)
+        d.BackgroundColor3 = (i % 2 == 0) and white or acc2
+        corner(d)
+        dots[i] = { obj = d, x = (i * 0.137) % 1, y = (i * 0.291) % 1, sp = 0.03 + (i % 4) * 0.012, ph = i * 1.7 }
+    end
+
+    local line = frame(body, 6)
+    line.AnchorPoint = Vector2.new(0, 1)
+    line.Position = UDim2.fromScale(0, 1)
+    line.Size = UDim2.new(1, 0, 0, 2)
+    local lineGrad = Instance.new("UIGradient")
+    lineGrad.Color = ColorSequence.new({ CSK(0, acc), CSK(0.5, white), CSK(1, acc) })
+    lineGrad.Transparency = NumberSequence.new({ NSK(0, 1), NSK(0.5, 0), NSK(1, 1) })
+    lineGrad.Parent = line
+
+    local border = Instance.new("Frame")
+    border.Size = UDim2.fromScale(1, 1)
+    border.BackgroundTransparency = 1
+    border.ZIndex = 10
+    border.Parent = root
+    corner(border, UDim.new(0, 18))
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1.8; stroke.Color = white
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = border
+    local borderGrad = accentGrad(stroke, 0)
+    borderGrad.Transparency = NumberSequence.new({ NSK(0, 0), NSK(0.4, 0.85), NSK(0.6, 0.85), NSK(1, 0) })
+
+    local avWrap = Instance.new("Frame")
+    avWrap.BackgroundTransparency = 1
+    avWrap.AnchorPoint = Vector2.new(0, 0.5)
+    avWrap.ZIndex = 20
+    avWrap.Parent = root
+    local ring = Instance.new("Frame")
+    ring.Size = UDim2.fromScale(1, 1); ring.BackgroundTransparency = 1; ring.ZIndex = 20; ring.Parent = avWrap
+    corner(ring)
+    local ringStroke = Instance.new("UIStroke")
+    ringStroke.Thickness = 2.2; ringStroke.Color = white
+    ringStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    ringStroke.Parent = ring
+    local ringGrad = accentGrad(ringStroke, 0)
+    ringGrad.Transparency = NumberSequence.new({ NSK(0, 0), NSK(0.55, 1), NSK(1, 0) })
+
+    local circle = Instance.new("CanvasGroup")
+    circle.AnchorPoint = Vector2.new(0.5, 0.5)
+    circle.Position = UDim2.fromScale(0.5, 0.5)
+    circle.Size = UDim2.fromScale(0.8, 0.8)
+    circle.BackgroundColor3 = Config.BannerColor
+    circle.BorderSizePixel = 0
+    circle.ZIndex = 21
+    circle.Parent = avWrap
+    corner(circle)
+    local logo = Instance.new("ImageLabel")
+    logo.Size = UDim2.fromScale(1, 1); logo.BackgroundTransparency = 1
+    logo.Image = Config.BannerLogo; logo.ScaleType = Enum.ScaleType.Crop
+    logo.ZIndex = 22; logo.Parent = circle
+
+    local dotPulse = frame(avWrap, 23)
+    dotPulse.AnchorPoint = Vector2.new(0.5, 0.5)
+    dotPulse.BackgroundColor3 = greenDot
+    corner(dotPulse)
+    local dotBack = frame(avWrap, 24)
+    dotBack.AnchorPoint = Vector2.new(0.5, 0.5)
+    dotBack.BackgroundColor3 = Config.BannerColor
+    corner(dotBack)
+    local dot = frame(avWrap, 25)
+    dot.AnchorPoint = Vector2.new(0.5, 0.5)
+    dot.BackgroundColor3 = greenDot
+    corner(dot)
+
+    local title = label(root, Config.BannerName, Enum.Font.GothamBlack, white, 20)
+    local titleGrad = Instance.new("UIGradient")
+    titleGrad.Color = ColorSequence.new({ CSK(0, white), CSK(0.5, acc2), CSK(1, white) })
+    titleGrad.Parent = title
+
+    local chip = frame(root, 20)
+    chip.BackgroundColor3 = acc
+    chip.BackgroundTransparency = 1
+    corner(chip)
+    local chipStroke = Instance.new("UIStroke")
+    chipStroke.Thickness = 1; chipStroke.Color = acc2; chipStroke.Transparency = 1; chipStroke.Parent = chip
+    local chipText = Instance.new("TextLabel")
+    chipText.Size = UDim2.fromScale(1, 1); chipText.BackgroundTransparency = 1
+    chipText.Font = Enum.Font.GothamBold; chipText.Text = Config.BannerTag
+    chipText.TextColor3 = white; chipText.TextTransparency = 1; chipText.ZIndex = 21; chipText.Parent = chip
+
+    local sub = label(root, Config.BannerSub, Enum.Font.GothamMedium, Color3.fromRGB(196, 204, 222), 20)
+    sub.TextWrapped = true
+    sub.TextTruncate = Enum.TextTruncate.None
+    sub.TextYAlignment = Enum.TextYAlignment.Top
+    local linkText = Config.Link:gsub("^https?://", "")
+    local link = label(root, linkText, Enum.Font.GothamBold, acc2, 20)
+
+    local join = frame(root, 20)
+    join.ClipsDescendants = true
+    corner(join)
+    local joinGrad = accentGrad(join, 0)
+    local joinShine = frame(join, 21)
+    joinShine.AnchorPoint = Vector2.new(0.5, 0.5)
+    joinShine.Size = UDim2.new(0, 16, 2, 0)
+    joinShine.Rotation = 20
+    local joinShineGrad = Instance.new("UIGradient")
+    joinShineGrad.Transparency = NumberSequence.new({ NSK(0, 1), NSK(0.5, 0.55), NSK(1, 1) })
+    joinShineGrad.Parent = joinShine
+    local joinText = Instance.new("TextLabel")
+    joinText.Size = UDim2.fromScale(1, 1); joinText.BackgroundTransparency = 1
+    joinText.Font = Enum.Font.GothamBlack; joinText.Text = "JOIN"; joinText.TextColor3 = white
+    joinText.ZIndex = 22; joinText.Parent = join
+
+    root.MouseEnter:Connect(function() B.hover = true end)
+    root.MouseLeave:Connect(function() B.hover = false end)
+
+    local tickCounter = 0
+    root.Activated:Connect(function()
+        local fn = setclipboard or toclipboard or (Clipboard and Clipboard.set)
+        if fn then pcall(fn, Config.Link) end
+        tickCounter += 1
+        local mine = tickCounter
+        joinText.Text = "COPIED!"
+        link.Text = "Link copied to clipboard"
+        B.cp = 1
+        local c = B.joinCenter or Vector2.new(0, 0)
+        for i = 1, 12 do
+            local sz = 3 + (i % 3)
+            local s = frame(root, 40)
+            s.AnchorPoint = Vector2.new(0.5, 0.5)
+            s.BackgroundColor3 = (i % 2 == 0) and white or acc2
+            s.Size = UDim2.fromOffset(sz, sz)
+            s.Position = UDim2.fromOffset(c.X, c.Y)
+            corner(s)
+            local ang = (i / 12) * math.pi * 2 + (i % 2) * 0.3
+            local dist = 26 + (i % 4) * 8
+            TweenService:Create(s, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Position = UDim2.fromOffset(c.X + math.cos(ang) * dist, c.Y + math.sin(ang) * dist),
+                BackgroundTransparency = 1,
+                Size = UDim2.fromOffset(0, 0),
+            }):Play()
+            task.delay(0.7, function() s:Destroy() end)
+        end
+        task.delay(1.8, function()
+            if tickCounter == mine then
+                joinText.Text = "JOIN"
+                link.Text = linkText
+            end
+        end)
+    end)
+
+    task.spawn(function()
+        local waited = 0
+        while waited < 3 and not logo.IsLoaded do task.wait(0.25); waited += 0.25 end
+        if logo.IsLoaded then return end
+        local id = tostring(Config.BannerLogo):match("%d+")
+        if id then logo.Image = "rbxthumb://type=Asset&id=" .. id .. "&w=420&h=420" end
+    end)
+
+    B.shownAt = nil
+    function B.update(t, bw, bh)
+        local dt = math.clamp(t - (B.last or t), 0, 0.1)
+        B.last = t
+        local tt = t - B.shownAt
+        local p = math.clamp(tt / 0.8, 0, 1)
+        local e = 1 + 2.70158 * (p - 1) ^ 3 + 1.70158 * (p - 1) ^ 2
+        local top = math.max(18, gui.AbsoluteSize.Y * 0.05)
+
+        B.hv = B.hv + ((B.hover and 1 or 0) - B.hv) * math.min(dt * 10, 1)
+        B.cp = math.max(0, B.cp - dt * 4)
+
+        root.Size = UDim2.fromOffset(bw, bh)
+        root.Position = UDim2.new(0.5, 0, 0, top - (1 - e) * (bh + top + 40) - B.hv * 3 + math.sin(t * 1.8) * 1.5 * p)
+        punch.Scale = (0.9 + 0.1 * e) * (1 + 0.02 * B.hv) * (1 - 0.05 * B.cp)
+        body.GroupTransparency = 1 - math.min(p * 3, 1)
+        shadow.BackgroundTransparency = 0.55 + 0.45 * (1 - math.min(p * 2, 1))
+
+        glow.BackgroundTransparency = 0.85 - 0.07 * B.hv + math.sin(t * 2) * 0.04
+        bgGrad.Rotation = 25 + math.sin(t * 0.5) * 25
+        borderGrad.Rotation = (t * 60) % 360
+        stroke.Thickness = 1.8 + B.hv * 0.8
+        ringGrad.Rotation = (t * 180) % 360
+        titleGrad.Offset = Vector2.new(math.sin(t * 1.5) * 0.3, 0)
+        joinGrad.Offset = Vector2.new(math.sin(t * 1.8) * 0.3, 0)
+        lineGrad.Offset = Vector2.new(((t * 0.45) % 2) - 1, 0)
+        shine.Position = UDim2.new(0, ((t % 3.4) / 3.4) * (bw + 140) - 70, 0.5, 0)
+        blob.Size = UDim2.fromOffset(bh * 2.2, bh * 2.2)
+        blob.Position = UDim2.new(0, (0.5 + 0.5 * math.sin(t * 0.55)) * bw, 0.5, math.cos(t * 0.4) * bh * 0.2)
+        for _, d in ipairs(dots) do
+            d.y = d.y - d.sp * dt
+            if d.y < -0.05 then d.y = 1.05 end
+            d.obj.Position = UDim2.fromScale(d.x, d.y)
+            d.obj.BackgroundTransparency = 0.45 + 0.4 * math.sin(t * 2 + d.ph)
+        end
+
+        local pad = bh * 0.14
+        local av = bh * 0.62
+        avWrap.Size = UDim2.fromOffset(av, av)
+        avWrap.Position = UDim2.fromOffset(pad, bh / 2)
+
+        local ds = av * 0.24
+        local dx, dy = av * 0.82, av * 0.82
+        dot.Size = UDim2.fromOffset(ds, ds); dot.Position = UDim2.fromOffset(dx, dy)
+        dotBack.Size = UDim2.fromOffset(ds + 4, ds + 4); dotBack.Position = UDim2.fromOffset(dx, dy)
+        local pulse = (t % 1.6) / 1.6
+        dotPulse.Size = UDim2.fromOffset(ds * (1 + pulse * 1.6), ds * (1 + pulse * 1.6))
+        dotPulse.Position = UDim2.fromOffset(dx, dy)
+        dotPulse.BackgroundTransparency = 0.3 + pulse * 0.7
+
+        local tx = pad + av + pad * 0.9
+        local joinW, joinH = bh * 1.05, bh * 0.42
+        local textW = math.max(60, bw - tx - joinW - pad * 2)
+
+        local function tr(delay) return 1 - math.clamp((tt - delay) / 0.4, 0, 1) end
+
+        title.Position = UDim2.fromOffset(tx, bh * 0.09)
+        title.Size = UDim2.fromOffset(textW, bh * 0.27)
+        title.TextSize = math.max(11, math.floor(bh * 0.25))
+        title.TextTransparency = tr(0.15)
+
+        local chipH = bh * 0.2
+        chipText.TextSize = math.max(7, math.floor(bh * 0.105))
+        local chipW = chipText.TextBounds.X + bh * 0.2
+        local chipX = tx + title.TextBounds.X + bh * 0.1
+        chip.Size = UDim2.fromOffset(chipW, chipH)
+        chip.Position = UDim2.fromOffset(chipX, bh * 0.09 + (bh * 0.27 - chipH) / 2)
+        chip.Visible = (chipX + chipW) <= (tx + textW)
+        chip.BackgroundTransparency = 0.78 + 0.22 * tr(0.5)
+        chipStroke.Transparency = 0.5 + 0.5 * tr(0.5)
+        chipText.TextTransparency = tr(0.5)
+
+        sub.Position = UDim2.fromOffset(tx, bh * 0.38)
+        sub.Size = UDim2.fromOffset(textW, bh * 0.38)
+        sub.TextSize = math.max(8, math.floor(bh * 0.15))
+        sub.TextTransparency = tr(0.3)
+
+        link.Position = UDim2.fromOffset(tx, bh * 0.78)
+        link.Size = UDim2.fromOffset(textW, bh * 0.16)
+        link.TextSize = math.max(8, math.floor(bh * 0.135))
+        link.TextTransparency = tr(0.45)
+
+        join.Size = UDim2.fromOffset(joinW, joinH)
+        join.Position = UDim2.fromOffset(bw - pad - joinW, (bh - joinH) / 2)
+        join.BackgroundTransparency = tr(0.35)
+        joinText.TextSize = math.max(9, math.floor(bh * 0.19))
+        joinText.TextTransparency = tr(0.35)
+        joinShine.Position = UDim2.new(0, (((t + 0.8) % 2.6) / 2.6) * (joinW + 40) - 20, 0.5, 0)
+        B.joinCenter = Vector2.new(bw - pad - joinW / 2, bh / 2)
+    end
+
+    local startedAt = os.clock()
+    local goneAt
+    local conn
+    conn = RunService.RenderStepped:Connect(function()
+        local t = os.clock() - startedAt
+        local vp = gui.AbsoluteSize
+        if vp.Y <= 0 then return end
+
+        if B.closed then
+            conn:Disconnect(); gui:Destroy()
+            return
+        end
+        if not Config.BannerStays then
+            goneAt = goneAt or t
+            if t - goneAt > Config.BannerAfterSeconds then
+                conn:Disconnect(); gui:Destroy()
+                return
+            end
+        end
+
+        if not B.shownAt then B.shownAt = t end
+        root.Visible = true
+        local bw, bh
+        if touchOnly then
+            bw = math.min(Config.Mobile.Width, vp.X - 12)
+            bh = Config.Mobile.Height
+        else
+            bw = math.min(Config.PC.Width, vp.X - 12)
+            bh = Config.PC.Height
+        end
+        local ok = pcall(B.update, t, bw, bh)
+        if not ok then warn("[Arpit Playz Scripts] banner error") end
+    end)
+end)
+
+---------------------------------------------------------------- PART 2: ROBOT CHECK + TIMED LOADING SCREEN
+local TITLE = "ARPIT PLAYZ SCRIPTS • VERIFICATION"
+
+local Players      = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService   = game:GetService("RunService")
+
+local ACC    = Config.BannerAccent
+local WHITE  = Color3.fromRGB(255, 255, 255)
+local ACC2   = ACC:Lerp(WHITE, 0.45)
+local BG     = Config.BannerColor
+local PANEL  = BG:Lerp(ACC, 0.10)
+local TILE   = BG:Lerp(ACC, 0.16)
+local STROKE = BG:Lerp(ACC, 0.38)
+local HOVER  = BG:Lerp(ACC, 0.75)
+local TEXT   = Color3.fromRGB(235, 240, 250)
+local SUB    = Color3.fromRGB(160, 172, 198)
+local GREEN  = Color3.fromRGB(60, 220, 130)
+
+local CSK, NSK = ColorSequenceKeypoint.new, NumberSequenceKeypoint.new
+local PROFILE = Config.BannerLogo
+local ringGrads = {}
+
+local function mk(class, props, parent)
+    local o = Instance.new(class)
+    for k, v in pairs(props or {}) do o[k] = v end
+    if parent then o.Parent = parent end
+    return o
+end
+local function corner(o, r) mk("UICorner", {CornerRadius = UDim.new(0, r or 8)}, o) end
+local function stroke(o, c, t)
+    return mk("UIStroke", {Color = c or STROKE, Thickness = t or 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, o)
+end
+local function tw(o, t, props, style, dir)
+    local x = TweenService:Create(o, TweenInfo.new(t, style or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+    x:Play()
+    return x
+end
+
+local function profile(parent, x, y, size, z)
+    local wrap = mk("Frame", {
+        Size = UDim2.fromOffset(size, size), Position = UDim2.fromOffset(x, y),
+        BackgroundTransparency = 1, ZIndex = z,
+    }, parent)
+    local ring = mk("Frame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = z}, wrap)
+    corner(ring, 999)
+    local rs = mk("UIStroke", {Color = WHITE, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, ring)
+    ringGrads[#ringGrads + 1] = mk("UIGradient", {
+        Color = ColorSequence.new({CSK(0, ACC), CSK(0.5, ACC2), CSK(1, ACC)}),
+        Transparency = NumberSequence.new({NSK(0, 0), NSK(0.55, 1), NSK(1, 0)}),
+    }, rs)
+    local circle = mk("ImageLabel", {
+        Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundColor3 = BG, BorderSizePixel = 0, Image = PROFILE, ScaleType = Enum.ScaleType.Crop, ZIndex = z + 1,
+    }, wrap)
+    corner(circle, 999)
+    local ds = math.max(5, math.floor(size * 0.24))
+    local back = mk("Frame", {
+        Size = UDim2.fromOffset(ds + 3, ds + 3), Position = UDim2.fromScale(0.82, 0.82), AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundColor3 = BG, BorderSizePixel = 0, ZIndex = z + 2,
+    }, wrap)
+    corner(back, 999)
+    local d = mk("Frame", {
+        Size = UDim2.fromOffset(ds, ds), Position = UDim2.fromScale(0.82, 0.82), AnchorPoint = Vector2.new(0.5, 0.5),
+        BackgroundColor3 = GREEN, BorderSizePixel = 0, ZIndex = z + 3,
+    }, wrap)
+    corner(d, 999)
+    task.spawn(function()
+        local waited = 0
+        while waited < 3 and not circle.IsLoaded do task.wait(0.25); waited += 0.25 end
+        if circle.IsLoaded then return end
+        local id = PROFILE:match("%d+")
+        if id then circle.Image = "rbxthumb://type=Asset&id=" .. id .. "&w=420&h=420" end
+    end)
+    return wrap
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ArpitPlayzVerifyUI"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 1000
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+local ok = pcall(function()
+    gui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+end)
+if not ok or not gui.Parent then
+    gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local holder = mk("Frame", {
+    Size = UDim2.fromOffset(512, 282), Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1,
+}, gui)
+local holderScale = mk("UIScale", {Scale = 0.72}, holder)
+
+local main = mk("Frame", {
+    Size = UDim2.fromOffset(512, 282), Position = UDim2.fromScale(0.5, 0.5),
+    AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = WHITE, BorderSizePixel = 0,
+    Active = true, ClipsDescendants = true, ZIndex = 1,
+}, holder)
+corner(main, 18)
+local bgGrad = mk("UIGradient", {
+    Rotation = 25,
+    Color = ColorSequence.new({
+        CSK(0, BG:Lerp(ACC, 0.10)), CSK(0.5, BG:Lerp(ACC, 0.30)), CSK(1, BG:Lerp(ACC, 0.12)),
+    }),
+}, main)
+
+local borderFrame = mk("Frame", {
+    Size = UDim2.fromOffset(512, 282), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5),
+    BackgroundTransparency = 1, ZIndex = 60,
+}, holder)
+corner(borderFrame, 18)
+local border = mk("UIStroke", {Color = WHITE, Thickness = 1.8, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, borderFrame)
+local borderGrad = mk("UIGradient", {
+    Color = ColorSequence.new({CSK(0, ACC), CSK(0.5, ACC2), CSK(1, ACC)}),
+    Transparency = NumberSequence.new({NSK(0, 0), NSK(0.4, 0.85), NSK(0.6, 0.85), NSK(1, 0)}),
+}, border)
+
+local fx = mk("Frame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 0}, main)
+for x = 0, 512, 32 do
+    mk("Frame", {Size = UDim2.new(0, 1, 1, 0), Position = UDim2.fromOffset(x, 0), BackgroundColor3 = ACC2,
+        BackgroundTransparency = 0.95, BorderSizePixel = 0, ZIndex = 0}, fx)
+end
+for y = 0, 282, 32 do
+    mk("Frame", {Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, y), BackgroundColor3 = ACC2,
+        BackgroundTransparency = 0.95, BorderSizePixel = 0, ZIndex = 0}, fx)
+end
+
+local blob = mk("Frame", {
+    Size = UDim2.fromOffset(300, 300), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = ACC,
+    BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 0,
+}, fx)
+corner(blob, 150)
+
+local shine = mk("Frame", {
+    Size = UDim2.new(0, 70, 2, 0), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = 20,
+    BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 40,
+}, main)
+mk("UIGradient", {Transparency = NumberSequence.new({NSK(0, 1), NSK(0.5, 0.88), NSK(1, 1)})}, shine)
+
+local bottomLine = mk("Frame", {
+    Size = UDim2.new(1, 0, 0, 2), Position = UDim2.fromScale(0, 1), AnchorPoint = Vector2.new(0, 1),
+    BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 41,
+}, main)
+local lineGrad = mk("UIGradient", {
+    Color = ColorSequence.new({CSK(0, ACC), CSK(0.5, WHITE), CSK(1, ACC)}),
+    Transparency = NumberSequence.new({NSK(0, 1), NSK(0.5, 0), NSK(1, 1)}),
+}, bottomLine)
+
+local top = mk("Frame", {Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = ACC, BackgroundTransparency = 0.92,
+    BorderSizePixel = 0, ZIndex = 2}, main)
+local titleTxt = mk("TextLabel", {
+    Size = UDim2.fromOffset(310, 34), Position = UDim2.fromOffset(38, 0), BackgroundTransparency = 1,
+    Text = TITLE, TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 13,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3,
+}, top)
+local titleShine = mk("UIGradient", {
+    Color = ColorSequence.new({CSK(0, WHITE), CSK(0.5, ACC2), CSK(1, WHITE)}),
+}, titleTxt)
+profile(top, 4, 3, 28, 3)
+local dot = mk("Frame", {Size = UDim2.fromOffset(7, 7), Position = UDim2.new(1, -80, 0, 14), BackgroundColor3 = GREEN,
+    BorderSizePixel = 0, ZIndex = 3}, top)
+corner(dot, 4)
+local chip = mk("TextLabel", {
+    Size = UDim2.fromOffset(58, 18), Position = UDim2.new(1, -66, 0, 8), BackgroundColor3 = ACC,
+    BackgroundTransparency = 0.78, Text = "SECURE", TextColor3 = WHITE, Font = Enum.Font.GothamBold, TextSize = 10,
+    ZIndex = 3,
+}, top)
+corner(chip, 9)
+mk("UIStroke", {Color = ACC2, Thickness = 1, Transparency = 0.5}, chip)
+mk("Frame", {Size = UDim2.new(1, 0, 0, 1), Position = UDim2.fromOffset(0, 34), BackgroundColor3 = STROKE,
+    BorderSizePixel = 0, ZIndex = 2}, main)
+
+-- Left status panel
+local panel = mk("Frame", {
+    Size = UDim2.fromOffset(196, 232), Position = UDim2.fromOffset(8, 42), BackgroundColor3 = PANEL,
+    BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 2,
+}, main)
+corner(panel, 10) stroke(panel)
+profile(panel, 8, 8, 44, 3)
+
+local stepLbl = mk("TextLabel", {
+    Size = UDim2.fromOffset(128, 14), Position = UDim2.fromOffset(58, 14), BackgroundTransparency = 1,
+    Text = "AWAITING CHECK", TextColor3 = SUB, Font = Enum.Font.GothamBold, TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3,
+}, panel)
+
+local loadBg = mk("Frame", {
+    Size = UDim2.fromOffset(128, 4), Position = UDim2.fromOffset(58, 34),
+    BackgroundColor3 = TILE, BorderSizePixel = 0, ZIndex = 3, ClipsDescendants = true,
+}, panel)
+corner(loadBg, 2)
+local loadSeg = mk("Frame", {
+    Size = UDim2.fromOffset(50, 4), Position = UDim2.fromOffset(-50, 0),
+    BackgroundColor3 = ACC2, BorderSizePixel = 0, ZIndex = 4,
+}, loadBg)
+corner(loadSeg, 2)
+mk("UIGradient", {
+    Transparency = NumberSequence.new({NSK(0, 1), NSK(0.5, 0), NSK(1, 1)}),
+}, loadSeg)
+task.spawn(function()
+    while loadBg.Parent do
+        loadSeg.Position = UDim2.fromOffset(-50, 0)
+        TweenService:Create(loadSeg, TweenInfo.new(1.4, Enum.EasingStyle.Sine), {Position = UDim2.fromOffset(128, 0)}):Play()
+        task.wait(1.6)
+    end
+end)
+
+local logTitle = mk("TextLabel", {
+    Size = UDim2.fromOffset(176, 20), Position = UDim2.fromOffset(10, 60), BackgroundTransparency = 1,
+    Text = "RUNTIME TELEMETRY", TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 12,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3,
+}, panel)
+
+local logBox = mk("TextLabel", {
+    Size = UDim2.fromOffset(176, 144), Position = UDim2.fromOffset(10, 82), BackgroundTransparency = 1,
+    Text = "• Ready for check\n• Sandbox: Idle\n• Hook guard: Standby",
+    TextColor3 = SUB, Font = Enum.Font.Code, TextSize = 10, TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 3,
+}, panel)
+
+-- Right content area
+local content = mk("Frame", {
+    Size = UDim2.fromOffset(284, 232), Position = UDim2.fromOffset(216, 42),
+    BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2,
+}, main)
+
+-- Stage A: Robot check
+local checkFrame = mk("Frame", {
+    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3,
+}, content)
+
+mk("TextLabel", {
+    Size = UDim2.fromOffset(284, 28), Position = UDim2.fromOffset(0, 12), BackgroundTransparency = 1,
+    Text = "Human Verification", TextColor3 = WHITE, Font = Enum.Font.GothamBlack, TextSize = 20,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4,
+}, checkFrame)
+
+mk("TextLabel", {
+    Size = UDim2.fromOffset(284, 38), Position = UDim2.fromOffset(0, 40), BackgroundTransparency = 1,
+    Text = "Tick the box below to initialize the script loader and secure environment.",
+    TextColor3 = SUB, Font = Enum.Font.GothamMedium, TextSize = 12, TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4,
+}, checkFrame)
+
+local box = mk("Frame", {
+    Size = UDim2.fromOffset(284, 70), Position = UDim2.fromOffset(0, 92),
+    BackgroundColor3 = PANEL, BorderSizePixel = 0, ZIndex = 4,
+}, checkFrame)
+corner(box, 12) stroke(box)
+
+local cb = mk("TextButton", {
+    Size = UDim2.fromOffset(30, 30), Position = UDim2.fromOffset(18, 20),
+    BackgroundColor3 = TILE, Text = "", TextColor3 = GREEN, Font = Enum.Font.GothamBold, TextSize = 20,
+    AutoButtonColor = false, ZIndex = 5,
+}, box)
+corner(cb, 7) stroke(cb, HOVER, 1.5)
+
+mk("TextLabel", {
+    Size = UDim2.fromOffset(190, 30), Position = UDim2.fromOffset(60, 20),
+    BackgroundTransparency = 1, Text = "I'm not a robot", TextColor3 = TEXT,
+    Font = Enum.Font.GothamBold, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 5,
+}, box)
+
+local checkStatus = mk("TextLabel", {
+    Size = UDim2.fromOffset(284, 24), Position = UDim2.fromOffset(0, 178),
+    BackgroundTransparency = 1, Text = "Waiting for confirmation...", TextColor3 = SUB,
+    Font = Enum.Font.GothamBold, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4,
+}, checkFrame)
+
+-- Stage B: Loading screen (0% -> 98% in 5 min, then 98% -> 100% in 2 min)
+local loadFrame = mk("Frame", {
+    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 3,
+}, content)
+
+local stageTitle = mk("TextLabel", {
+    Size = UDim2.fromOffset(284, 26), Position = UDim2.fromOffset(0, 8),
+    BackgroundTransparency = 1, Text = "SCRIPT EXECUTING...", TextColor3 = WHITE,
+    Font = Enum.Font.GothamBlack, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4,
+}, loadFrame)
+
+local stageSub = mk("TextLabel", {
+    Size = UDim2.fromOffset(284, 34), Position = UDim2.fromOffset(0, 34),
+    BackgroundTransparency = 1, Text = "Securing environment & verifying modules...",
+    TextColor3 = ACC2, Font = Enum.Font.GothamMedium, TextSize = 12, TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4,
+}, loadFrame)
+
+local barOuter = mk("Frame", {
+    Size = UDim2.fromOffset(284, 18), Position = UDim2.fromOffset(0, 82),
+    BackgroundColor3 = TILE, BorderSizePixel = 0, ZIndex = 4,
+}, loadFrame)
+corner(barOuter, 9) stroke(barOuter)
+
+local barFill = mk("Frame", {
+    Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 5,
+}, barOuter)
+corner(barFill, 9)
+mk("UIGradient", {Color = ColorSequence.new({CSK(0, ACC), CSK(0.5, ACC2), CSK(1, GREEN)})}, barFill)
+
+local pctLbl = mk("TextLabel", {
+    Size = UDim2.fromOffset(140, 22), Position = UDim2.fromOffset(0, 108),
+    BackgroundTransparency = 1, Text = "0%", TextColor3 = WHITE,
+    Font = Enum.Font.GothamBlack, TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4,
+}, loadFrame)
+
+local etaLbl = mk("TextLabel", {
+    Size = UDim2.fromOffset(144, 22), Position = UDim2.fromOffset(140, 108),
+    BackgroundTransparency = 1, Text = "ETA: 07:00", TextColor3 = SUB,
+    Font = Enum.Font.Code, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 4,
+}, loadFrame)
+
+local doneBanner = mk("TextLabel", {
+    Size = UDim2.fromOffset(284, 54), Position = UDim2.fromOffset(0, 146),
+    BackgroundColor3 = PANEL, Text = "", TextColor3 = GREEN,
+    Font = Enum.Font.GothamBlack, TextSize = 13, TextWrapped = true, Visible = false, ZIndex = 5,
+}, loadFrame)
+corner(doneBanner, 10) stroke(doneBanner, GREEN, 1.5)
+
+-- Live status lines on the main screen backdrop (outside the card, non-blocking)
+local overlayGui = Instance.new("ScreenGui")
+overlayGui.Name = "ArpitPlayzStatusOverlay"
+overlayGui.ResetOnSpawn = false
+overlayGui.IgnoreGuiInset = true
+overlayGui.DisplayOrder = 900
+overlayGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+overlayGui.Parent = gui.Parent
+
+local statusHeader = mk("TextLabel", {
+    Size = UDim2.new(1, -40, 0, 28), Position = UDim2.new(0, 20, 0.78, 0),
+    BackgroundTransparency = 1, Text = "SCRIPT EXECUTING  •  SECURING ENVIRONMENT",
+    TextColor3 = ACC2, Font = Enum.Font.GothamBlack, TextSize = 14, ZIndex = 2,
+}, overlayGui)
+
+local statusSub = mk("TextLabel", {
+    Size = UDim2.new(1, -40, 0, 22), Position = UDim2.new(0, 20, 0.82, 0),
+    BackgroundTransparency = 1, Text = "Initializing anti-tamper & checksum validation...",
+    TextColor3 = SUB, Font = Enum.Font.Code, TextSize = 12, ZIndex = 2,
+}, overlayGui)
+
+local messages = {
+    "Script executing...",
+    "Securing environment...",
+    "Allocating protected memory pages...",
+    "Verifying client integrity hashes...",
+    "Syncing session telemetry...",
+    "Finalizing payload handshake...",
+}
+
+local used = false
+local startedLoad = false
+local loadStart = 0
+local PHASE1_SEC = 300 -- 5 minutes to 98%
+local PHASE2_SEC = 120 -- +2 minutes (total 7 minutes) to 100%
+
+cb.MouseButton1Click:Connect(function()
+    if used then return end
+    used = true
+    cb.TextColor3 = SUB
+    cb.TextSize = 12
+    local dots = {".", "..", "..."}
+    for i = 1, 6 do
+        cb.Text = dots[(i - 1) % 3 + 1]
+        task.wait(0.2)
+    end
+    cb.TextSize = 20
+    cb.TextColor3 = GREEN
+    cb.Text = "✓"
+    checkStatus.TextColor3 = GREEN
+    checkStatus.Text = "✓ Verified human. Starting loader..."
+    task.wait(0.5)
+
+    checkFrame.Visible = false
+    loadFrame.Visible = true
+    startedLoad = true
+    loadStart = os.clock()
+    stepLbl.Text = "LOADING..."
+end)
+
+-- Card & status animations
+do
+    local t = 0
+    RunService.Heartbeat:Connect(function(dt)
+        if not main.Parent then return end
+        t += dt
+        borderGrad.Rotation = (t * 60) % 360
+        for _, g in ipairs(ringGrads) do g.Rotation = (t * 180) % 360 end
+        titleShine.Offset = Vector2.new(math.sin(t * 1.5) * 0.3, 0)
+        bgGrad.Rotation = 25 + math.sin(t * 0.5) * 25
+        lineGrad.Offset = Vector2.new(((t * 0.45) % 2) - 1, 0)
+        shine.Position = UDim2.new(0, ((t % 4) / 4) * (512 + 200) - 100, 0.5, 0)
+        blob.Position = UDim2.new(0, (0.5 + 0.5 * math.sin(t * 0.55)) * 512, 0.5, math.cos(t * 0.4) * 50)
+        holder.Position = UDim2.new(0.5, 0, 0.5, math.sin(t * 1.8) * 1.5)
+        dot.BackgroundTransparency = 0.5 + math.sin(t * 4) * 0.5
+
+        local msgIdx = (math.floor(t / 3.5) % #messages) + 1
+        local curMsg = messages[msgIdx]
+        statusSub.Text = curMsg .. "  |  " .. Config.BannerName
+
+        if startedLoad then
+            local elapsed = os.clock() - loadStart
+            local pct, rem
+            if elapsed < PHASE1_SEC then
+                pct = (elapsed / PHASE1_SEC) * 98
+                rem = math.max(0, math.ceil((PHASE1_SEC + PHASE2_SEC) - elapsed))
+                stageTitle.Text = "SCRIPT EXECUTING..."
+                stageSub.Text = "Securing environment & verifying modules..."
+            elseif elapsed < (PHASE1_SEC + PHASE2_SEC) then
+                local p2 = (elapsed - PHASE1_SEC) / PHASE2_SEC
+                pct = 98 + p2 * 2
+                rem = math.max(0, math.ceil((PHASE1_SEC + PHASE2_SEC) - elapsed))
+                stageTitle.Text = "FINALIZING HANDSHAKE..."
+                stageSub.Text = "Locking 98% -> 100% session checksum..."
+            else
+                pct = 100
+                rem = 0
+                stageTitle.Text = "COMPLETE"
+                stageSub.Text = "Environment secured."
+                doneBanner.Visible = true
+                doneBanner.Text = "VERIFICATION SUCCESSFUL (REJOIN)"
+                stepLbl.Text = "VERIFIED"
+            end
+
+            barFill.Size = UDim2.new(math.clamp(pct / 100, 0, 1), 0, 1, 0)
+            pctLbl.Text = string.format("%.1f%%", pct)
+            local mins = math.floor(rem / 60)
+            local secs = rem % 60
+            etaLbl.Text = string.format("ETA: %02d:%02d", mins, secs)
+
+            logBox.Text = string.format(
+                "• %s\n• Progress: %.1f%%\n• Env guard: Active\n• Status: %s",
+                curMsg,
+                pct,
+                pct >= 100 and "REJOIN READY" or "SECURING"
+            )
+            statusHeader.Text = pct >= 100
+                and "VERIFICATION SUCCESSFUL (REJOIN)"
+                or string.format("SCRIPT EXECUTING  •  SECURING ENVIRONMENT  •  %.1f%%", pct)
+        end
+    end)
+end
+
+holderScale.Scale = 0.5
+tw(holderScale, 0.7, {Scale = 0.72}, Enum.EasingStyle.Back)
+main.BackgroundTransparency = 1
+tw(main, 0.4, {BackgroundTransparency = 0})
+
+---------------------------------------------------------------- PART 3: ANIMATED BLACK BACKDROP ONLY (NO FREEZE / NO INPUT LOCK)
+-- Full black background with live animations (drifting particles, glowing accent
+-- orbs, subtle grid pulse, and sweeping scanline).
+-- Does NOT sink inputs, anchor character, lock camera, or pause background scripts.
+task.spawn(function()
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local player = Players.LocalPlayer
+
+    local parentGui
+    if gethui then
+        pcall(function() parentGui = gethui() end)
+    end
+    if not parentGui then
+        pcall(function() parentGui = game:GetService("CoreGui") end)
+    end
+    if not parentGui then
+        parentGui = player:WaitForChild("PlayerGui")
+    end
+
+    local acc = Config.BannerAccent
+    local acc2 = acc:Lerp(Color3.new(1, 1, 1), 0.45)
+
+    local backdropGui = Instance.new("ScreenGui")
+    backdropGui.Name = "ArpitPlayzAnimatedBackdrop"
+    backdropGui.ResetOnSpawn = false
+    backdropGui.IgnoreGuiInset = true
+    backdropGui.DisplayOrder = 500
+    backdropGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    backdropGui.Parent = parentGui
+
+    local bg = Instance.new("Frame")
+    bg.Name = "BlackBackdrop"
+    bg.Size = UDim2.fromScale(1, 1)
+    bg.Position = UDim2.fromScale(0, 0)
+    bg.BackgroundColor3 = Color3.fromRGB(4, 6, 11)
+    bg.BackgroundTransparency = 0
+    bg.BorderSizePixel = 0
+    bg.Active = false
+    bg.Selectable = false
+    bg.ZIndex = 0
+    bg.Parent = backdropGui
+
+    local bgGrad = Instance.new("UIGradient")
+    bgGrad.Rotation = 35
+    bgGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(3, 4, 8)),
+        ColorSequenceKeypoint.new(0.5, Config.BannerColor:Lerp(acc, 0.14)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(2, 3, 6)),
+    })
+    bgGrad.Parent = bg
+
+    local gridFolder = Instance.new("Frame")
+    gridFolder.Name = "Grid"
+    gridFolder.Size = UDim2.fromScale(1, 1)
+    gridFolder.BackgroundTransparency = 1
+    gridFolder.BorderSizePixel = 0
+    gridFolder.ZIndex = 1
+    gridFolder.Parent = bg
+
+    local gridLines = {}
+    for i = 1, 14 do
+        local v = Instance.new("Frame")
+        v.Size = UDim2.new(0, 1, 1, 0)
+        v.Position = UDim2.fromScale(i / 15, 0)
+        v.BackgroundColor3 = acc2
+        v.BackgroundTransparency = 0.94
+        v.BorderSizePixel = 0
+        v.ZIndex = 1
+        v.Parent = gridFolder
+        table.insert(gridLines, v)
+    end
+    for i = 1, 8 do
+        local h = Instance.new("Frame")
+        h.Size = UDim2.new(1, 0, 0, 1)
+        h.Position = UDim2.fromScale(0, i / 9)
+        h.BackgroundColor3 = acc2
+        h.BackgroundTransparency = 0.95
+        h.BorderSizePixel = 0
+        h.ZIndex = 1
+        h.Parent = gridFolder
+        table.insert(gridLines, h)
+    end
+
+    local orbs = {}
+    for i = 1, 3 do
+        local orb = Instance.new("Frame")
+        local sz = 240 + i * 90
+        orb.Size = UDim2.fromOffset(sz, sz)
+        orb.AnchorPoint = Vector2.new(0.5, 0.5)
+        orb.BackgroundColor3 = (i % 2 == 0) and acc2 or acc
+        orb.BackgroundTransparency = 0.90
+        orb.BorderSizePixel = 0
+        orb.ZIndex = 2
+        orb.Parent = bg
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(1, 0)
+        c.Parent = orb
+        table.insert(orbs, { obj = orb, phase = i * 2.1, radiusX = 0.22 + i * 0.06, radiusY = 0.18 + i * 0.05, speed = 0.22 + i * 0.07 })
+    end
+
+    local scan = Instance.new("Frame")
+    scan.Name = "Scanline"
+    scan.Size = UDim2.new(1, 0, 0, 3)
+    scan.Position = UDim2.fromScale(0, -0.05)
+    scan.BackgroundColor3 = acc2
+    scan.BackgroundTransparency = 0.72
+    scan.BorderSizePixel = 0
+    scan.ZIndex = 3
+    scan.Parent = bg
+    local scanGrad = Instance.new("UIGradient")
+    scanGrad.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.5, 0),
+        NumberSequenceKeypoint.new(1, 1),
+    })
+    scanGrad.Parent = scan
+
+    local particles = {}
+    for i = 1, 36 do
+        local dot = Instance.new("Frame")
+        local sz = 2 + (i % 3)
+        dot.Size = UDim2.fromOffset(sz, sz)
+        dot.AnchorPoint = Vector2.new(0.5, 0.5)
+        dot.BackgroundColor3 = (i % 3 == 0) and Color3.new(1, 1, 1) or acc2
+        dot.BackgroundTransparency = 0.55
+        dot.BorderSizePixel = 0
+        dot.ZIndex = 4
+        dot.Parent = bg
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(1, 0)
+        c.Parent = dot
+        table.insert(particles, {
+            obj = dot,
+            x = (i * 0.173) % 1,
+            y = (i * 0.293) % 1,
+            speed = 0.025 + (i % 5) * 0.014,
+            drift = (i % 2 == 0 and 1 or -1) * (0.008 + (i % 3) * 0.005),
+            phase = i * 0.85,
+        })
+    end
+
+    local t = 0
+    RunService.RenderStepped:Connect(function(dt)
+        if not backdropGui.Parent then return end
+        t += dt
+
+        bgGrad.Rotation = 35 + math.sin(t * 0.25) * 18
+
+        local scanY = ((t * 0.11) % 1.15) - 0.08
+        scan.Position = UDim2.fromScale(0, scanY)
+        scan.BackgroundTransparency = 0.72 + math.sin(t * 3) * 0.10
+
+        for _, orb in ipairs(orbs) do
+            local ox = 0.5 + math.cos(t * orb.speed + orb.phase) * orb.radiusX
+            local oy = 0.5 + math.sin(t * orb.speed * 0.85 + orb.phase) * orb.radiusY
+            orb.obj.Position = UDim2.fromScale(ox, oy)
+            orb.obj.BackgroundTransparency = 0.88 + math.sin(t * 1.4 + orb.phase) * 0.04
+        end
+
+        for i, line in ipairs(gridLines) do
+            line.BackgroundTransparency = 0.93 + math.sin(t * 1.2 + i * 0.4) * 0.035
+        end
+
+        for _, p in ipairs(particles) do
+            p.y = p.y - p.speed * dt
+            p.x = (p.x + p.drift * dt) % 1
+            if p.y < -0.04 then
+                p.y = 1.04
+            end
+            p.obj.Position = UDim2.fromScale(p.x, p.y)
+            p.obj.BackgroundTransparency = 0.35 + 0.45 * (0.5 + 0.5 * math.sin(t * 2.2 + p.phase))
+        end
+    end)
+end)
